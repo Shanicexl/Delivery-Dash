@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
+using UnityEngine.SceneManagement;
+using System.Collections;
+using System.Threading.Tasks;
 
 public class Driver : MonoBehaviour
 {
@@ -14,19 +17,24 @@ public class Driver : MonoBehaviour
     [SerializeField] float pickupVol = 0.5f;
     [SerializeField] AudioClip devliverSFX;
     [SerializeField] float deliverVol = 0.5f;
-    
+    [SerializeField] int Health = 100;
+    [SerializeField] TMP_Text healthText;
+    [SerializeField] int score = 0;
+    [SerializeField] TMP_Text scoreText;
+    [SerializeField] int pickupRemaining = 5;
     bool hasPackage = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         boostText.gameObject.SetActive(false);
+        
     }
 
     int steer, move;
 
     // Update is called once per frame
-    void Update()
+    async void Update()
     {
         if (Keyboard.current.aKey.isPressed)
         {
@@ -53,6 +61,13 @@ public class Driver : MonoBehaviour
 
         transform.Rotate(0, 0, steer * steerSpeed * Time.deltaTime);
         transform.Translate(0, move * currentSpeed * Time.deltaTime, 0);
+
+        if (Health <= 0)
+        {
+            await Task.Delay(2000);
+            SceneManager.LoadScene("GameOverScene");
+            return;
+        }
     }
 
     void OnTriggerEnter2D(Collider2D collision)
@@ -69,6 +84,14 @@ public class Driver : MonoBehaviour
             hasPackage = false;
             AudioSource.PlayClipAtPoint(devliverSFX, collision.gameObject.transform.position, deliverVol);
             Debug.Log("Customer has been served.");
+            score += 50;
+            scoreText.text = "Score: " + score.ToString();
+            pickupRemaining--;
+            if (pickupRemaining <= 0)
+            {
+                Task.Delay(2000).Wait();
+                SceneManager.LoadScene("WinScene");
+            }
         } else if (collision.CompareTag("Boost")) {
             boostText.gameObject.SetActive(true);
             currentSpeed = boostSpeed;
@@ -76,9 +99,21 @@ public class Driver : MonoBehaviour
         } 
     }
 
-    void OnCollisionEnter2D(Collision2D collision)
+    async void OnCollisionEnter2D(Collision2D collision)
     {
         currentSpeed = regularSpeed;   
-        boostText.gameObject.SetActive(false);        
+        boostText.gameObject.SetActive(false);               
+        Health -= 90;
+        healthText.text = "Health: " + Health.ToString();
+        for (int i = 0; i < 3; i++)
+        {
+            GameObject.FindWithTag("Player").GetComponent<Renderer>().material.color = Color.red;
+            if (this == null) return;
+            await Task.Delay(200);
+            GameObject.FindWithTag("Player").GetComponent<Renderer>().material.color = Color.white;
+            await Task.Delay(200);
+            if (this == null) return;
+        }
     }
+
 }
