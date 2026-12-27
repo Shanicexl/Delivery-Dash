@@ -65,7 +65,7 @@ public class Driver : MonoBehaviour
         
     }
 
-    async void OnTriggerEnter2D(Collider2D collision)
+    void OnTriggerEnter2D(Collider2D collision)
     {
         Debug.Log(collision.gameObject.tag);
         if (collision.gameObject.CompareTag("Pickup Package") && !hasPackage) { 
@@ -84,8 +84,7 @@ public class Driver : MonoBehaviour
             pickupRemaining--;
             if (pickupRemaining <= 0)
             {
-                await Task.Delay(2000);
-                SceneManager.LoadScene("WinScene");
+                StartCoroutine(WinGame());
             }
         } else if (collision.CompareTag("Boost")) {
             boostText.gameObject.SetActive(true);
@@ -102,9 +101,7 @@ public class Driver : MonoBehaviour
         healthText.text = "Health: " + Health.ToString();
         if (Health <= 0)
         {
-            await Task.Delay(2000);
-            SceneManager.LoadScene("GameOverScene");
-
+            StartCoroutine(GameOver());
         }
         else
         {
@@ -119,6 +116,18 @@ public class Driver : MonoBehaviour
             }
         }
         
+    }
+
+    IEnumerator WinGame()
+    {
+        yield return new WaitForSeconds(2);
+        SceneManager.LoadScene("WinScene");
+    }
+
+    IEnumerator GameOver()
+    {
+        yield return new WaitForSeconds(2);
+        SceneManager.LoadScene("GameOverScene");
     }
 
 }
