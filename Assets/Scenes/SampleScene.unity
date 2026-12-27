@@ -2546,6 +2546,7 @@ MonoBehaviour:
   healthText: {fileID: 420877702}
   score: 0
   scoreText: {fileID: 85040199}
+  pickupRemaining: 5
 --- !u!50 &185659280
 Rigidbody2D:
   serializedVersion: 5
@@ -9392,7 +9393,7 @@ GameObject:
   - component: {fileID: 388729797}
   m_Layer: 0
   m_Name: icecreamvan_0
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

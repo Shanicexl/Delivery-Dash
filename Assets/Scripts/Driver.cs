@@ -34,7 +34,7 @@ public class Driver : MonoBehaviour
     int steer, move;
 
     // Update is called once per frame
-    async void Update()
+    void Update()
     {
         if (Keyboard.current.aKey.isPressed)
         {
@@ -62,15 +62,10 @@ public class Driver : MonoBehaviour
         transform.Rotate(0, 0, steer * steerSpeed * Time.deltaTime);
         transform.Translate(0, move * currentSpeed * Time.deltaTime, 0);
 
-        if (Health <= 0)
-        {
-            await Task.Delay(2000);
-            SceneManager.LoadScene("GameOverScene");
-            return;
-        }
+        
     }
 
-    void OnTriggerEnter2D(Collider2D collision)
+    async void OnTriggerEnter2D(Collider2D collision)
     {
         Debug.Log(collision.gameObject.tag);
         if (collision.gameObject.CompareTag("Pickup Package") && !hasPackage) { 
@@ -89,7 +84,7 @@ public class Driver : MonoBehaviour
             pickupRemaining--;
             if (pickupRemaining <= 0)
             {
-                Task.Delay(2000).Wait();
+                await Task.Delay(2000);
                 SceneManager.LoadScene("WinScene");
             }
         } else if (collision.CompareTag("Boost")) {
@@ -102,18 +97,28 @@ public class Driver : MonoBehaviour
     async void OnCollisionEnter2D(Collision2D collision)
     {
         currentSpeed = regularSpeed;   
-        boostText.gameObject.SetActive(false);               
-        Health -= 90;
+        boostText.gameObject.SetActive(false);
+        Health -= 5;
         healthText.text = "Health: " + Health.ToString();
-        for (int i = 0; i < 3; i++)
+        if (Health <= 0)
         {
-            GameObject.FindWithTag("Player").GetComponent<Renderer>().material.color = Color.red;
-            if (this == null) return;
-            await Task.Delay(200);
-            GameObject.FindWithTag("Player").GetComponent<Renderer>().material.color = Color.white;
-            await Task.Delay(200);
-            if (this == null) return;
+            await Task.Delay(2000);
+            SceneManager.LoadScene("GameOverScene");
+
         }
+        else
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                GameObject.FindWithTag("Player").GetComponent<Renderer>().material.color = Color.red;
+                if (this == null) return;
+                await Task.Delay(200);
+                GameObject.FindWithTag("Player").GetComponent<Renderer>().material.color = Color.white;
+                await Task.Delay(200);
+                if (this == null) return;
+            }
+        }
+        
     }
 
 }
